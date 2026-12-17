@@ -24,6 +24,13 @@
 {% else %}
     Require all granted
 {% endif %}
+{% if vhost.ifmodules is defined %}
+{% for ifmodule in vhost.ifmodules %}
+    <IfModule {{ ifmodule.name }}>
+      {{ ifmodule.config | indent(width=6) }}
+    </IfModule>
+{% endfor %}
+{% endif %}
   </Directory>
 {% endif %}
 {% if vhost.extra_parameters is defined %}
