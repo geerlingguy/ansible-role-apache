@@ -14,6 +14,7 @@
 {% if vhost.serveradmin is defined %}
   ServerAdmin {{ vhost.serveradmin }}
 {% endif %}
+
 {% if vhost.documentroot is defined %}
   <Directory "{{ vhost.documentroot }}">
     AllowOverride {{ vhost.allow_override | default(apache_allow_override) }}
@@ -27,12 +28,38 @@
 {% if vhost.ifmodules is defined %}
 {% for ifmodule in vhost.ifmodules %}
     <IfModule {{ ifmodule.name }}>
-      {{ ifmodule.config | indent(width=6) }}
+      {{ ifmodule.config | trim | indent(width=6) }}
     </IfModule>
 {% endfor %}
 {% endif %}
   </Directory>
 {% endif %}
+
+{% if vhost.extra_directories is defined %}
+{% for extra_directory in vhost.extra_directories %}
+  <Directory "{{ extra_directory.path }}">
+    AllowOverride {{ vhost.allow_override | default(apache_allow_override) }}
+    Options {{ vhost.options | default(apache_options) }}
+{% if apache_vhosts_version == "2.2" %}
+    Order allow,deny
+    Allow from all
+{% else %}
+    Require all granted
+{% endif %}
+{% if extra_directory.extra_parameters is defined %}
+{{ extra_directory.extra_parameters | indent(width=4, first=True) }}
+{% endif %}
+{% if extra_directory.ifmodules is defined %}
+{% for ifmodule in extra_directory.ifmodules %}
+    <IfModule {{ ifmodule.name }}>
+      {{ ifmodule.config | trim | indent(width=6) }}
+    </IfModule>
+{% endfor %}
+{% endif %}
+  </Directory>
+{% endfor %}
+{% endif %}
+
 {% if vhost.extra_parameters is defined %}
 {{ vhost.extra_parameters | indent(width=2, first=True) }}
 {% endif %}
